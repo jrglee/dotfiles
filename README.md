@@ -24,3 +24,15 @@ Install dotfiles:
 * `git@github.com:tfnico/vim-gradle.git`
 * `git@github.com:airblade/vim-gitgutter.git`
 * `git@github.com:kien/rainbow_parentheses.vim.git`
+
+# Neovim
+
+`nvim/` is a [LazyVim](https://www.lazyvim.org) config, linked to `~/.config/nvim`.
+
+Needs: neovim, git, a C compiler, tree-sitter-cli, ripgrep, fd, fzf, lazygit, a
+Nerd Font, and wl-clipboard on Linux with Wayland.
+
+Settings for one machine go outside this repo. Both files are optional:
+
+* `~/.config/nvim-local/init.lua`: options and keymaps, runs last
+* `~/.config/nvim-local/plugins.lua`: returns a list of lazy.nvim plugin specs

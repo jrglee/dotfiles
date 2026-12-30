@@ -16,7 +16,12 @@ do
   $debug ln -s $SCRIPTPATH/$file $dest
 done
 
-$debug mkdir -p ~/.config/nvim
-[ -e $HOME/.vim ] && $debug ln -s ~/.vim ~/.config/nvim
-[ -e $HOME/.vimrc ] && $debug ln -s ~/.vimrc ~/.config/nvim/init.vim
-
+# Neovim (LazyVim): link the whole folder
+$debug mkdir -p "$HOME/.config"
+dest="$HOME/.config/nvim"
+if [ -L "$dest" ]; then
+  $debug rm "$dest"
+elif [ -e "$dest" ]; then
+  $debug mv "$dest" "${dest}.old.$(date +%Y%m%d%H%M%S)"
+fi
+$debug ln -s "$SCRIPTPATH/nvim" "$dest"
