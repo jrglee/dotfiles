@@ -1,8 +1,7 @@
 [user]
 	name = Jorge Lee
-	email = jrg.lee@gmail.com
-[merge]
-	tool = opendiff
+	# Email is set per machine in ~/.gitconfig.local. Refuse to guess one.
+	useConfigOnly = true
 [color]
 	ui = true
 [push]
@@ -19,13 +18,16 @@
 	autosetuprebase = always
 [core]
 	precomposeunicode = true
-	editor = /usr/bin/vim
 	autocrlf = input
-[credential]
-	helper = osxkeychain
 [filter "lfs"]
 	required = true
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 
+# Linked by install.sh to gitconfig.macos or gitconfig.linux
+[include]
+	path = ~/.gitconfig.os
+# This machine only, never in the repo. Last, so it wins.
+[include]
+	path = ~/.gitconfig.local

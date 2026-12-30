@@ -1,0 +1,17 @@
+# Shared Ghostty config for macOS and Linux.
+# Settings for one machine go in ~/.config/ghostty/local.ghostty, which wins.
+config-file = ?~/.config/ghostty/local.ghostty
+
+font-family = Hack Nerd Font
+theme = JetBrains Islands Dark
+
+# Report a common terminal type over SSH, so older servers don't complain
+shell-integration-features = ssh-env
+
+# Same split keys on both systems. The macOS Cmd defaults keep working too.
+keybind = ctrl+shift+d=new_split:right
+keybind = ctrl+shift+e=new_split:down
+keybind = ctrl+shift+h=goto_split:left
+keybind = ctrl+shift+j=goto_split:down
+keybind = ctrl+shift+k=goto_split:up
+keybind = ctrl+shift+l=goto_split:right

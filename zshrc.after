@@ -1,8 +1,52 @@
-[ -f "$HOME/.cargo/env" ] && source "$HOME/.cargo/env"
-[ -d $(brew --prefix git-extras) ] && source $(brew --prefix git-extras)/share/git-extras/git-extras-completion.zsh
-[ -z "$JAVA_HOME" -a -d $(/usr/libexec/java_home) ] && export JAVA_HOME=$(/usr/libexec/java_home)
+# Shared zsh setup for macOS and Linux, sourced at the end of ~/.zshrc.
+# Settings for one machine, or anything private, go in ~/.zshrc.local.
 
+typeset -U path
+path=("$HOME/.local/bin" $path)
+[[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+
+# Homebrew location (empty when there is no Homebrew)
+brew_prefix=${HOMEBREW_PREFIX:-}
+[[ -z $brew_prefix ]] && (( $+commands[brew] )) && brew_prefix=$(brew --prefix)
+
+# Editor for git and other terminal tools
+if (( $+commands[nvim] )); then
+  export EDITOR=nvim
+else
+  export EDITOR=vim
+fi
+export VISUAL=$EDITOR
+
+# Tools, each only when installed
+# mise only acts inside projects with a mise.toml. Without this setting it also
+# puts placeholder commands for every installed tool on the PATH everywhere.
+export MISE_ACTIVATE_SHIMS=false
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+[[ -n $brew_prefix && -r $brew_prefix/opt/git-extras/share/git-extras/git-extras-completion.zsh ]] &&
+  source $brew_prefix/opt/git-extras/share/git-extras/git-extras-completion.zsh
+
+# Same clipboard commands as macOS
+if [[ $OSTYPE != darwin* ]] && (( $+commands[wl-copy] )); then
+  alias pbcopy='wl-copy'
+  alias pbpaste='wl-paste --no-newline'
+fi
+
+# Show user@host in the prompt over SSH
 [[ -n $SSH_CONNECTION ]] && PROMPT="%{$fg[white]%}%n@%{$fg[green]%}%m%{$reset_color%} ${PROMPT}"
 
-export PATH=$HOME/.local/bin:$PATH
+# This machine only
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
 
+# Suggestions while typing (Right arrow accepts), then syntax highlighting.
+# Highlighting has to load last. Paths: Arch, Debian/Fedora, Homebrew.
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  for dir in /usr/share/zsh/plugins /usr/share ${brew_prefix:+$brew_prefix/share}; do
+    if [[ -r $dir/$plugin/$plugin.zsh ]]; then
+      source $dir/$plugin/$plugin.zsh
+      break
+    fi
+  done
+done
+unset plugin dir brew_prefix

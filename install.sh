@@ -1,27 +1,59 @@
 #!/usr/bin/env bash
+# Links these dotfiles into the home folder. Safe to run again.
+# Existing files are moved aside, never overwritten.
+# Preview without changing anything: ./install.sh debug
 
 [ $# -eq 1 ] && [[ "$1" == "debug" ]] && debug=echo
 
-pushd `dirname $0` > /dev/null
-SCRIPTPATH=`pwd`
-popd > /dev/null
+SCRIPTPATH="$(cd "$(dirname "$0")" && pwd)" || exit 1
 
-for file in 'bash_profile' 'bashrc' 'gitconfig' 'gvimrc.after' 'npmrc' 'vimrc.after' 'vimrc.before' 'zshrc.after'
+# link <file in repo> <destination>
+link() {
+  local src="$SCRIPTPATH/$1" dest="$2"
+
+  if [ -L "$dest" ]; then
+    [ "$(readlink "$dest")" = "$src" ] && return
+    $debug rm "$dest" || return
+  elif [ -e "$dest" ]; then
+    $debug mv "$dest" "${dest}.old.$(date +%Y%m%d%H%M%S)" || return
+  fi
+
+  $debug mkdir -p "$(dirname "$dest")"
+  $debug ln -s "$src" "$dest"
+}
+
+for file in 'gitconfig' 'gvimrc.after' 'npmrc' 'vimrc.after' 'vimrc.before' 'zshrc.after'
 do
-  dest="${HOME}/.${file}"
-
-  [ -L "$dest" ] && $debug rm $dest
-  [ -f "$dest" ] && $debug mv $dest "${dest}.old"
-
-  $debug ln -s $SCRIPTPATH/$file $dest
+  link "$file" "$HOME/.$file"
 done
 
-# Neovim (LazyVim): link the whole folder
-$debug mkdir -p "$HOME/.config"
-dest="$HOME/.config/nvim"
-if [ -L "$dest" ]; then
-  $debug rm "$dest"
-elif [ -e "$dest" ]; then
-  $debug mv "$dest" "${dest}.old.$(date +%Y%m%d%H%M%S)"
+case "$(uname -s)" in
+  Darwin)
+    link gitconfig.macos "$HOME/.gitconfig.os"
+    ;;
+  Linux)
+    link gitconfig.linux "$HOME/.gitconfig.os"
+    ;;
+esac
+
+# This repo used to have bash files: remove the broken links they left behind
+for file in bash_profile bashrc
+do
+  dest="$HOME/.$file"
+  if [ -L "$dest" ] && [ ! -e "$dest" ] && [[ "$(readlink "$dest")" == */"$file" ]]; then
+    $debug rm "$dest"
+  fi
+done
+
+link nvim "$HOME/.config/nvim"
+link ghostty/config.ghostty "$HOME/.config/ghostty/config.ghostty"
+
+if ! git config -f "$HOME/.gitconfig.local" user.email > /dev/null 2>&1; then
+  echo "Set this machine's git email:"
+  echo "  git config -f ~/.gitconfig.local user.email you@example.com"
 fi
-$debug ln -s "$SCRIPTPATH/nvim" "$dest"
+
+if ! grep -qs 'zshrc\.after' "$HOME/.zshrc"; then
+  echo "Add this as the last line of ~/.zshrc:"
+  echo '  [ -f "$HOME/.zshrc.after" ] && source "$HOME/.zshrc.after"'
+fi

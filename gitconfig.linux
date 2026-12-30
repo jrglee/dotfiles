@@ -1,0 +1,4 @@
+[credential]
+	helper = libsecret
+[merge]
+	tool = nvimdiff
